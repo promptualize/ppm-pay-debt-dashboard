@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay & Debt Overview</title>
+</head>
+<body>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --page:           #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --grid:           #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --card-bg:        #ffffff;
+
+    --series-1: #2a78d6; /* blue    - Justin / Credit Cards */
+    --series-2: #eb6834; /* orange  - Caleb  / 30-Day Payables */
+    --series-3: #1baf7a; /* aqua    - Kyle   / Vehicle Loans */
+    --series-4: #eda100; /* yellow  - Donnie / Other Loans */
+    --series-5: #e87ba4; /* magenta - Mark */
+
+    --good:     #0ca30c;
+    --warning:  #fab219;
+    --serious:  #ec835a;
+    --critical: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-1:      #1a1a19;
+      --page:           #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --grid:           #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --card-bg:        #232322;
+
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --series-4: #c98500;
+      --series-5: #d55181;
+
+      --good:     #0ca30c;
+      --warning:  #fab219;
+      --serious:  #ec835a;
+      --critical: #d03b3b;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1:      #1a1a19;
+    --page:           #0d0d0d;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --grid:           #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --card-bg:        #232322;
+
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--text-primary); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: hidden; }
+  .viz-root { padding: 28px 20px 60px; color: var(--text-primary); max-width: 980px; margin: 0 auto; }
+
+  .hdr-eyebrow { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 4px; }
+  h1 { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 26px; margin: 0 0 6px; text-wrap: balance; letter-spacing: -.01em; }
+  .hdr-sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 28px; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+  .card h2 { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; font-size: 15.5px; margin: 0 0 4px; letter-spacing: -.005em; }
+  .card .card-sub { font-size: 12.5px; color: var(--text-secondary); margin: 0 0 18px; }
+
+  .stat-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .stat-tile { flex: 1 1 150px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .stat-tile .stat-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat-tile .stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .stat-tile .stat-note { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 92px; align-items: center; gap: 10px; padding: 7px 0; }
+  .bar-row .b-label { font-size: 13px; color: var(--text-primary); min-width: 0; overflow-wrap: break-word; }
+  .bar-row .b-role { display: block; font-size: 11px; color: var(--text-muted); }
+  .bar-track { position: relative; height: 14px; background: var(--grid); border-radius: 7px; overflow: hidden; min-width: 0; }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px 4px 4px 7px; }
+  .bar-row .b-value { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
+  .table-scroll table.data-table { margin-top: 0; min-width: 480px; }
+  .table-scroll.two-col table.data-table { min-width: 0; } /* label + value only, wraps instead of scrolling */
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 4px 0 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-secondary); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  table.data-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
+  table.data-table td { padding: 8px 10px; border-bottom: 1px solid var(--grid); color: var(--text-primary); }
+  table.data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.data-table tr:last-child td { border-bottom: none; }
+  table.data-table tr.total td { font-weight: 700; border-top: 1px solid var(--baseline); }
+
+  .util-row { margin-bottom: 14px; }
+  .util-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .util-top .u-name { color: var(--text-primary); }
+  .util-top .u-pct { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .util-track { height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; }
+  .util-fill { height: 100%; border-radius: 5px; }
+
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; margin-left: 6px; vertical-align: 1px; }
+  .badge-good { color: #fff; background: var(--good); }
+  .badge-warning { color: #1a1a19; background: var(--warning); }
+  .badge-critical { color: #fff; background: var(--critical); }
+
+  .note { font-size: 12px; color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .note strong { color: var(--text-primary); }
+
+  .calc-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .calc-controls label { font-size: 12.5px; color: var(--text-secondary); }
+  .calc-controls input[type="range"] { width: 220px; }
+  .calc-controls .amt { font-size: 15px; font-weight: 700; min-width: 90px; }
+  .calc-controls .amt-sub { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .scenario-tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; text-align: center; }
+  .scenario-tile .s-extra { font-size: 11.5px; color: var(--text-muted); }
+  .scenario-tile .s-months { font-size: 20px; font-weight: 700; margin: 4px 0 2px; }
+  .scenario-tile .s-date { font-size: 11px; color: var(--text-secondary); }
+
+  .structure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .p-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; border-top: 3px solid var(--series-1); }
+  .p-card h3 { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; font-size: 14px; margin: 0 0 2px; display: flex; align-items: center; gap: 6px; }
+  .p-jd-link { color: var(--text-muted); display: inline-flex; align-items: center; text-decoration: none; flex: none; }
+  .p-jd-link:hover { color: var(--series-1); }
+  .p-jd-link svg { width: 13px; height: 13px; display: block; }
+  .p-card .p-role { font-size: 11.5px; color: var(--text-muted); margin: 0 0 10px; }
+  .p-card .p-type { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--text-secondary); }
+  .p-card .p-detail { font-size: 12.5px; color: var(--text-primary); margin-top: 4px; line-height: 1.45; }
+
+  footer.foot { font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: 24px; }
+
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .toggle-switch { position: relative; display: inline-block; width: 40px; height: 22px; flex: none; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; cursor: pointer; background: var(--grid); transition: .15s; border-radius: 22px; }
+  .toggle-slider::before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; transition: .15s; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .toggle-switch input:checked + .toggle-slider { background: var(--series-1); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+  .toggle-label { font-size: 13px; color: var(--text-primary); }
+  .toggle-sub { font-size: 12px; color: var(--text-muted); }
+
+  @media (max-width: 640px) {
+    .viz-root { padding: 16px 12px 44px; }
+    .hdr-eyebrow { font-size: 11px; }
+    h1 { font-size: 21px; }
+    .hdr-sub { font-size: 12px; margin-bottom: 20px; }
+
+    .card { padding: 14px 14px; margin-bottom: 14px; border-radius: 10px; }
+    .card h2 { font-size: 14.5px; }
+    .card .card-sub { font-size: 12px; margin-bottom: 14px; }
+
+    .stat-row { gap: 10px; }
+    .stat-tile { flex-basis: 128px; padding: 11px 12px; }
+    .stat-tile .stat-value { font-size: 19px; }
+
+    /* Bar rows stack: label on its own line, bar + value share the row below */
+    .bar-row {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "label label" "track value";
+      row-gap: 6px;
+      column-gap: 10px;
+      padding: 9px 0;
+    }
+    .bar-row .b-label { grid-area: label; }
+    .bar-row .bar-track { grid-area: track; align-self: center; }
+    .bar-row .b-value { grid-area: value; align-self: center; }
+
+    table.data-table { font-size: 12px; }
+    table.data-table th, table.data-table td { padding: 7px 8px; }
+
+    .calc-controls { gap: 8px 12px; }
+    .calc-controls label { flex: 1 1 100%; }
+    .calc-controls input[type="range"] { flex: 1 1 140px; width: auto; min-width: 0; touch-action: manipulation; }
+    .calc-controls .amt { font-size: 14px; min-width: 0; }
+    .calc-controls .amt-sub { flex-basis: 100%; }
+
+    .scenario-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .scenario-tile { padding: 10px 10px; }
+    .scenario-tile .s-months { font-size: 17px; }
+
+    .structure-grid { grid-template-columns: 1fr; gap: 10px; }
+    .p-card { padding: 12px 14px; }
+  }
+</style>
+
+<div class="viz-root">
+  <p class="hdr-eyebrow">Pro Painting &amp; More</p>
+  <h1>Pay &amp; Debt Overview</h1>
+  <p class="hdr-sub">Snapshot as of 8/20/2026 · new payroll structure alongside current company debt and obligations</p>
+
+  <div class="card">
+    <h2>Pay Structure</h2>
+    <p class="card-sub">Per Donnie's approved restructuring, 8/20/2026</p>
+    <div class="structure-grid">
+      <div class="p-card" style="border-top-color: var(--series-2)">
+        <h3>Caleb Griffin <a class="p-jd-link" href="https://docs.google.com/document/d/1econeNw30FWMKQrNLBzoMn_qsZnhGQSjm4igGxJaAd0/edit?usp=drive_link" target="_blank" rel="noopener" title="Job description: Account Manager"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3M9.5 3H13v3.5M13 3 7 9"/></svg></a></h3>
+        <p class="p-role">Account Manager</p>
+        <div class="p-type">No base &middot; 10% of GP</div>
+        <div class="p-detail">Plus 2% growth bonus. $1,500/wk draw against commission.</div>
+      </div>
+      <div class="p-card" style="border-top-color: var(--series-1)">
+        <h3>Justin Bradshaw <a class="p-jd-link" href="https://docs.google.com/document/d/1bXMWr0-lXqkmVi7HlDMFzjEqx8YGkNFUvpP8u3NzFdc/edit?usp=drive_link" target="_blank" rel="noopener" title="Job description: Production Manager"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3M9.5 3H13v3.5M13 3 7 9"/></svg></a></h3>
+        <p class="p-role">Production Manager</p>
+        <div class="p-type">$2,000/wk salary</div>
+        <div class="p-detail">Tied to production benchmarks, not sales.</div>
+      </div>
+      <div class="p-card" style="border-top-color: var(--series-3)">
+        <h3>Kyle Curran <a class="p-jd-link" href="https://docs.google.com/document/d/1YPasXHP7vYLZNGLfpKintQm4TwB5-ZedxmXpMWP4pTk/edit?usp=drive_link" target="_blank" rel="noopener" title="Job description: Operations Manager"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3M9.5 3H13v3.5M13 3 7 9"/></svg></a></h3>
+        <p class="p-role">Operations Manager</p>
+        <div class="p-type">$1,500/wk salary</div>
+      </div>
+      <div class="p-card" style="border-top-color: var(--series-4)">
+        <h3>Donnie Curran</h3>
+        <p class="p-role">Owner</p>
+        <div class="p-type">$2,200/wk salary</div>
+      </div>
+      <div class="p-card" style="border-top-color: var(--series-5)">
+        <h3>Mark <a class="p-jd-link" href="https://docs.google.com/document/d/1pbxto1VOAcM9HvpDxfk7w_vUCrInEbcWwWyZo8vGk-A/edit?usp=drive_link" target="_blank" rel="noopener" title="Job description: Director, Sales & Business Development"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3M9.5 3H13v3.5M13 3 7 9"/></svg></a></h3>
+        <p class="p-role">Director, Sales &amp; Business Development</p>
+        <div class="p-type">$2,000/mo &middot; 3% override</div>
+        <div class="p-detail">Proposals closed on/after 8/7/26.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Weekly Payroll</h2>
+    <p class="card-sub">$7,661.54/week &middot; $33,200/month &middot; $398,400/year</p>
+    <div id="payroll-bars"></div>
+    <div class="note">Actual draws, including Caleb's $1,500/wk (a draw against his 10% GP commission, not extra pay). The Break-even card below models his pay differently: as 10% of GP with no salary line in fixed overhead. Two different views, not additive.</div>
+  </div>
+
+  <div class="card">
+    <h2>Subcontractor &amp; Crew Labor <span class="badge" style="background:var(--surface-1); color:var(--text-secondary); border:1px solid var(--border); font-weight:600;">Variable</span></h2>
+    <p class="card-sub">DripJobs Job Costing, 120 jobs, Jan&ndash;Jul 2026 &middot; subcontracted painters, not W-2 crew</p>
+    <div class="stat-row">
+      <div class="stat-tile">
+        <div class="stat-label">Total labor, 120 jobs</div>
+        <div class="stat-value">$180,802</div>
+        <div class="stat-note">36% of $503,425 revenue</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Avg. per month</div>
+        <div class="stat-value">$25,829</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Avg. per week</div>
+        <div class="stat-value">$5,960.51</div>
+        <div class="stat-note">Scales with job volume, not fixed</div>
+      </div>
+    </div>
+    <div class="note">Subcontractor pay from job costing, not W-2 crew payroll (DripJobs has no in-house crew wage line). Kept separate since it moves with volume.</div>
+  </div>
+
+  <div class="card">
+    <h2>Total Debt &amp; Obligations</h2>
+    <p class="card-sub">$248,309.60 longer-term, plus $43,421.60 due within 30 days</p>
+    <div id="debt-bars"></div>
+    <div class="legend" id="debt-legend"></div>
+    <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Bucket</th><th class="num">Balance</th><th class="num">Monthly payment</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Credit cards (7 accounts)</td><td class="num">$67,075.60</td><td class="num">~$2,021.96 (estimated)</td><td>42.3% average utilization; no real minimum/APR on file, see below</td></tr>
+        <tr><td>30-day vendor accounts</td><td class="num">$43,421.60</td><td class="num">due within 30 days</td><td>Sherwin Williams ($25,000) is the largest single line</td></tr>
+        <tr><td>Vehicle loans (4)</td><td class="num">$58,926.00</td><td class="num">$1,549.00</td><td>Tundra, 2x Transit, 2018 Transit</td></tr>
+        <tr><td>Other loans (2)</td><td class="num">$122,308.00</td><td class="num">$1,194.82</td><td>Mid MO Bank line is interest-only; Upgrade Inc flagged for refinance</td></tr>
+        <tr class="total"><td>Total</td><td class="num">$291,731.20</td><td class="num">$4,765.78 known + estimated</td><td></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note">Minimums are estimated (see Credit Card Utilization below) since no issuer's actual figures were retrievable. Treat $4,765.78/mo as a planning estimate until real statements are checked.</div>
+  </div>
+
+  <div class="card">
+    <h2>Credit Card Utilization</h2>
+    <p class="card-sub">$67,075.60 drawn of $158,500 in total limits (42.3%)</p>
+    <div id="cc-utilization"></div>
+    <div class="note">Minimums are estimated from each issuer's published policy: <strong>Chase</strong> uses ~3% of balance (its greater-of-$40-or-1%-plus-interest formula at a typical 24&ndash;27% APR). <strong>Amex</strong> uses the industry-standard midpoint of 2&ndash;4%, so 3%. <strong>BOA</strong> and <strong>Capital One</strong> don't publish formulas, so the same 3%-or-$35-flat estimate applies. These are planning estimates, not confirmed bank figures. Separately, "est. interest this month" assumes a flat <strong>30% APR</strong> placeholder across all 7 cards, used here and in the Debt Payoff Estimator below.</div>
+  </div>
+
+  <div class="card">
+    <h2>Weekly Cash Commitment</h2>
+    <p class="card-sub">Payroll, debt service, and lease &amp; utilities, converted to a weekly figure</p>
+    <div class="stat-row">
+      <div class="stat-tile">
+        <div class="stat-label">Weekly payroll</div>
+        <div class="stat-value">$7,661.54</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Weekly debt service</div>
+        <div class="stat-value">$1,099.80</div>
+        <div class="stat-note">Known + estimated</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Weekly lease &amp; utilities</div>
+        <div class="stat-value">$392.31</div>
+        <div class="stat-note">$1,400/mo lease + ~$300/mo est. utilities</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--series-1)">
+        <div class="stat-label">Total weekly cash out</div>
+        <div class="stat-value">$9,153.65</div>
+        <div class="stat-note">Includes estimated CC minimums &amp; utilities</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2026 Sales Pipeline</h2>
+    <p class="card-sub">DripJobs Proposals export, 827 all-time records, filtered to 2026 and cleaned of test entries, through 8/20/2026</p>
+    <div class="stat-row">
+      <div class="stat-tile" style="border-color: var(--good)">
+        <div class="stat-label">Won</div>
+        <div class="stat-value">177 &middot; $824,966</div>
+        <div class="stat-note">Accepted, completed, scheduled</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Open (pending)</div>
+        <div class="stat-value">202 &middot; $2,356,255</div>
+        <div class="stat-note">Includes Sue Martin's ~$865K, see note below</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--critical)">
+        <div class="stat-label">Lost (rejected)</div>
+        <div class="stat-value">36 &middot; $383,911</div>
+        <div class="stat-note">Win rate: 83.1% by count, 68.2% by $</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--series-1)">
+        <div class="stat-label">2026 won-proposal pace</div>
+        <div class="stat-value">$108,241/mo</div>
+        <div class="stat-note">$824,966 &divide; 7.62 months elapsed</div>
+      </div>
+    </div>
+    <div class="note">
+      <strong>How this was built:</strong> the general Proposals export has no date on pending/rejected rows, only on the small Closed Deals export. Proposal IDs run roughly sequential with creation time, so dated closed deals (matched by name + amount) calibrated an estimated ID cutoff for Jan&nbsp;1,&nbsp;2026 (&asymp; ID 2,344,000). A handful of edge rows could land on the wrong side of New Year's.<br><br>
+      <strong>16 records ($300,070.71) excluded as test/dummy data:</strong> 4 "Mark KonkolTEST" entries, 2 "Brandi BNotgiven" entries, "Harold Puhle" (address "Unknown"), "Max RooferDirect", 2 "Brett Unknown" entries, "Ruth Unknown", "Test Test", and 3 entries under Justin Bradshaw's own name.<br><br>
+      <strong>Data note:</strong> the two "Sue Martin" entries ($656,801.82 and $208,362.68, still PENDING in the export) were initially flagged as too large to be real and excluded. Confirmed real: a legitimate large commercial opportunity that ultimately didn't close. Counted in the Open total above since that's the system status, but the true "live" open pipeline is closer to $2.36M minus $865K, about $1.49M, once that one is written off.<br><br>
+      <strong>Not included here:</strong> no salesperson split (Caleb vs. Justin), and this isn't the same measure as the $503,425 Job Costing revenue figure elsewhere, that's completed/invoiced work, a lagging number; this is signed-proposal pace, which runs ahead of it.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2026 Monthly Opportunity Value</h2>
+    <p class="card-sub">Total proposal value by month, won + pending + rejected combined</p>
+    <div id="month-bars"></div>
+    <div class="note">Excludes Sue Martin's two entries (~$865K, still pending) and 16 test/dummy records. August is partial, through 8/20 only, and its proposal count is Mark's own figure rather than modeled (the ID-based date model used for Jan&ndash;Jul gets unreliable right at the current-month edge). Months are otherwise estimated from the same ID-based date model as the Sales Pipeline card above, not exact creation dates.</div>
+  </div>
+
+  <div class="card">
+    <h2>Mark's Revenue Override</h2>
+    <p class="card-sub">3% of topline revenue on proposals closed on/after 8/7/2026</p>
+    <div class="toggle-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="overrideToggle" checked>
+        <span class="toggle-slider"></span>
+      </label>
+      <div>
+        <div class="toggle-label">Include override in pay estimate</div>
+        <div class="toggle-sub">Not yet reconciled or paid out</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-tile">
+        <div class="stat-label">Won since 8/7 (est.)</div>
+        <div class="stat-value">$35,961</div>
+        <div class="stat-note">12 proposals, through 8/20</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--series-5)">
+        <div class="stat-label">Override at 3%</div>
+        <div class="stat-value" id="overrideAmt">$1,079</div>
+        <div class="stat-note">Toggle off to preview $0</div>
+      </div>
+    </div>
+    <div class="note">Estimated from the same ID-based date model used above, not a reconciled figure. Pull the actual closed-won report once 8/7-forward proposals are tagged for an exact number.</div>
+  </div>
+
+  <div class="card">
+    <h2>Break-Even &amp; Profitability</h2>
+    <p class="card-sub">Run-rate model: Caleb's 10% GP commission and Mark's 3% override both scale with revenue, treated as variable cost, not fixed payroll</p>
+    <div class="stat-row" style="margin-bottom:16px;">
+      <div class="stat-tile">
+        <div class="stat-label">Fixed monthly overhead</div>
+        <div class="stat-value" id="fixedOverheadStat">&ndash;</div>
+        <div class="stat-note" id="fixedOverheadNote">&ndash;</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Job gross margin</div>
+        <div class="stat-value">
+          <input type="number" id="gmInput" value="49.58" min="1" max="99" step="0.1" style="width:88px; font: inherit; font-weight:700; background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px; padding: 2px 4px;" />%
+        </div>
+        <div class="stat-note">Revenue minus subcontractor labor &amp; job expenses (Job Costing)</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Caleb's commission</div>
+        <div class="stat-value">
+          <input type="number" id="calebRateInput" value="10" min="0" max="50" step="0.5" style="width:54px; font: inherit; font-weight:700; background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px; padding: 2px 4px;" />% of GP
+        </div>
+        <div class="stat-note">Plus 2% growth bonus, not modeled here</div>
+      </div>
+    </div>
+    <p class="card-sub" style="margin-top:2px;">Break-even reference: <strong id="beInline">&ndash;</strong>. 2026 YTD won-proposal pace runs about <strong>$108,241/mo</strong> company-wide (see 2026 Sales Pipeline above)</p>
+    <div class="calc-controls">
+      <label for="revenueRange">Monthly revenue:</label>
+      <input type="range" id="revenueRange" min="0" max="300000" step="5000" value="150000" />
+      <span class="amt" id="revenueAmt">$150,000/mo</span>
+      <span class="amt-sub" id="revenueArr">$1,800,000/yr ARR</span>
+    </div>
+
+    <div class="card" style="background: var(--surface-1); margin-top: 4px; margin-bottom: 0; padding: 16px 18px;">
+      <h2 style="margin-bottom:12px;">Monthly P&amp;L at This Revenue</h2>
+      <div class="table-scroll two-col">
+      <table class="data-table">
+        <tbody>
+          <tr><td>Revenue</td><td class="num" id="plRevenue">&ndash;</td></tr>
+          <tr><td>Job gross profit</td><td class="num" id="plGP">&ndash;</td></tr>
+          <tr><td>Less: Caleb's commission</td><td class="num" id="plCaleb">&ndash;</td></tr>
+          <tr><td>Less: Mark's override (3%)</td><td class="num" id="plMark">&ndash;</td></tr>
+          <tr><td>Less: fixed overhead</td><td class="num" id="plFixed">&ndash;</td></tr>
+          <tr class="total"><td>Net profit</td><td class="num" id="plNet">&ndash;</td></tr>
+          <tr><td>Profit margin</td><td class="num" id="plMargin">&ndash;</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <p class="card-sub" style="margin-top:16px;">A few revenue reference points:</p>
+    <div class="scenario-grid" id="profitScenarioGrid"></div>
+    <div class="note">Job gross margin nets out subcontractor labor and job expenses. Caleb's variable comp and Mark's 3% override both come out of that before fixed overhead. Fixed overhead: Justin/Kyle/Donnie salaries ($24,700/mo), known &amp; estimated debt service ($2,021.96/mo of that is estimated CC minimums, see Credit Card Utilization), $1,400/mo lease, and ~$300/mo est. utilities (no bill on file, based on a national commercial benchmark, swap in the real bill once available). Excludes the 30-day vendor accounts ($43,421.60) as a recurring cost since that isn't confirmed. Caleb's $1,500/wk is a draw against this commission, not pay on top of it. Mark's $2,000/mo base isn't in this model.</div>
+  </div>
+
+  <div class="card">
+    <h2>Debt Payoff Estimator</h2>
+    <p class="card-sub">Real CC amortization at an assumed 30% APR; other loans stay interest-free until real APRs are on file</p>
+    <div class="calc-controls">
+      <label for="extraRange">Extra payment on top of the known + estimated $4,765.78/mo:</label>
+      <input type="range" id="extraRange" min="0" max="100000" step="500" value="2500" />
+      <span class="amt" id="extraAmt">$2,500/mo</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat-tile">
+        <div class="stat-label">Total monthly toward debt</div>
+        <div class="stat-value" id="calcTotalMonthly">$3,743.82</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--series-1)">
+        <div class="stat-label">Credit cards paid off</div>
+        <div class="stat-value" id="calcCcMonths">&ndash;</div>
+        <div class="stat-note" id="calcCcDate">&ndash;</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--series-3)">
+        <div class="stat-label">All debt paid off</div>
+        <div class="stat-value" id="calcMonths">&ndash;</div>
+        <div class="stat-note" id="calcDate">&ndash;</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--critical)">
+        <div class="stat-label">Est. interest paid (CCs, 30% APR)</div>
+        <div class="stat-value" id="calcCcInterest">&ndash;</div>
+      </div>
+    </div>
+    <p class="card-sub" style="margin-top:16px;">A few fixed scenarios for reference:</p>
+    <div class="scenario-grid" id="scenarioGrid"></div>
+    <div class="note">Extra payments go avalanche-style to the credit cards first (highest assumed rate), then roll over to vehicle/other loans once cards are paid off. 30% APR is a placeholder across all 7 cards; swap in real APRs once known. Vehicle loans, other loans, and 30-day vendor accounts stay interest-free since their real rates aren't on file, so that part of the timeline is optimistic if they carry interest too.</div>
+  </div>
+
+  <footer class="foot">Built from the reorg proposal, the payroll figures you provided, and Credit Card / Business Accounts.xlsx (pulled 8/20/2026).</footer>
+</div>
+
+<script>
+(function() {
+  var root = document.querySelector('.viz-root');
+  var cs = getComputedStyle(root);
+  function v(name) { return cs.getPropertyValue(name).trim(); }
+
+  // ---- Payroll bars ----
+  var payroll = [
+    { name: 'Justin Bradshaw', role: 'Production Manager', weekly: 2000.00, color: 'var(--series-1)' },
+    { name: 'Donnie Curran',   role: 'Owner',               weekly: 2200.00, color: 'var(--series-4)' },
+    { name: 'Caleb Griffin',   role: 'Account Manager',     weekly: 1500.00, color: 'var(--series-2)' },
+    { name: 'Kyle Curran',     role: 'Operations Manager',  weekly: 1500.00, color: 'var(--series-3)' },
+    { name: 'Mark',            role: 'Director, Sales & BD', weekly: 461.54,  color: 'var(--series-5)' }
+  ];
+  payroll.sort(function(a,b){ return b.weekly - a.weekly; });
+  var maxW = Math.max.apply(null, payroll.map(function(p){return p.weekly;}));
+  var pEl = document.getElementById('payroll-bars');
+  payroll.forEach(function(p) {
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    var pct = (p.weekly / maxW * 100).toFixed(1);
+    row.innerHTML =
+      '<div class="b-label">' + p.name + '<span class="b-role">' + p.role + '</span></div>' +
+      '<div class="bar-track" title="' + p.name + ': $' + p.weekly.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '/wk">' +
+        '<div class="bar-fill" style="width:' + pct + '%; background:' + p.color + '"></div>' +
+      '</div>' +
+      '<div class="b-value">$' + p.weekly.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</div>';
+    pEl.appendChild(row);
+  });
+
+  // ---- Debt buckets ----
+  var debt = [
+    { name: 'Other loans',        value: 122308.00, color: 'var(--series-4)' },
+    { name: 'Credit cards',       value: 67075.60,  color: 'var(--series-1)' },
+    { name: 'Vehicle loans',      value: 58926.00,  color: 'var(--series-3)' },
+    { name: '30-day payables',    value: 43421.60,  color: 'var(--series-2)' }
+  ];
+  var maxD = Math.max.apply(null, debt.map(function(d){return d.value;}));
+  var dEl = document.getElementById('debt-bars');
+  debt.forEach(function(d) {
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    var pct = (d.value / maxD * 100).toFixed(1);
+    row.innerHTML =
+      '<div class="b-label">' + d.name + '</div>' +
+      '<div class="bar-track" title="' + d.name + ': $' + d.value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '">' +
+        '<div class="bar-fill" style="width:' + pct + '%; background:' + d.color + '"></div>' +
+      '</div>' +
+      '<div class="b-value">$' + d.value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</div>';
+    dEl.appendChild(row);
+  });
+  var legEl = document.getElementById('debt-legend');
+  debt.forEach(function(d) {
+    var item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = '<span class="legend-dot" style="background:' + d.color + '"></span>' + d.name;
+    legEl.appendChild(item);
+  });
+
+  // ---- CC utilization + estimated minimum payments ----
+  // Estimate = greater of (3% of balance) or a flat floor ($40 for Chase, per its own
+  // disclosed formula of 1% + typical interest; $35 for other issuers who don't disclose
+  // theirs), except the full balance is due if it's under the floor (Chase's own rule).
+  var cards = [
+    { name: 'BOA', limit: 15000, balance: 14430.70, issuer: 'other' },
+    { name: 'Chase Sapphire', limit: 32900, balance: 20788.57, issuer: 'chase' },
+    { name: 'AMEX', limit: 34600, balance: 14006.36, issuer: 'other' },
+    { name: 'Capital One', limit: 20000, balance: 11510.57, issuer: 'other' },
+    { name: 'Chase Ink', limit: 25000, balance: 3729.41, issuer: 'chase' },
+    { name: 'Chase Freedom', limit: 21000, balance: 9.99, issuer: 'chase' },
+    { name: 'Chase Sapphire Reserve', limit: 10000, balance: 2600.00, issuer: 'chase' }
+  ];
+  var CC_APR = 0.30; // placeholder assumption across all 7 cards until real APRs are on file
+  var CC_MONTHLY_RATE = CC_APR / 12;
+  function estMinPayment(c) {
+    var floor = c.issuer === 'chase' ? 40 : 35;
+    if (c.balance < floor) return c.balance;
+    return Math.max(c.balance * 0.03, floor);
+  }
+  var ccEl = document.getElementById('cc-utilization');
+  cards.sort(function(a,b){ return (b.balance/b.limit) - (a.balance/a.limit); });
+  var ccMinTotal = 0;
+  cards.forEach(function(c) {
+    var pct = c.balance / c.limit;
+    var minPay = estMinPayment(c);
+    var monthlyInterest = c.balance * CC_MONTHLY_RATE;
+    ccMinTotal += minPay;
+    var color, badge = '';
+    if (pct > 0.8) { color = v('--critical'); badge = '<span class="badge badge-critical">HIGH</span>'; }
+    else if (pct > 0.5) { color = v('--warning'); badge = '<span class="badge badge-warning">WATCH</span>'; }
+    else { color = v('--good'); }
+    var row = document.createElement('div');
+    row.className = 'util-row';
+    row.innerHTML =
+      '<div class="util-top"><span class="u-name">' + c.name + badge + '</span>' +
+        '<span class="u-pct">$' + c.balance.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' of $' + c.limit.toLocaleString() + ' &middot; ' + (pct*100).toFixed(1) + '%</span></div>' +
+      '<div class="util-track"><div class="util-fill" style="width:' + Math.min(pct*100,100) + '%; background:' + color + '"></div></div>' +
+      '<div class="stat-note" style="margin-top:3px;">Est. minimum payment: $' + minPay.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '/mo &middot; est. interest this month: $' + monthlyInterest.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' (at 30% APR)</div>';
+    ccEl.appendChild(row);
+  });
+  var ccTotalRow = document.createElement('div');
+  ccTotalRow.className = 'util-row';
+  ccTotalRow.style.marginTop = '4px';
+  ccTotalRow.innerHTML = '<div class="util-top"><span class="u-name" style="font-weight:700;">Total estimated CC minimums</span><span class="u-pct" style="font-weight:700;">$' + ccMinTotal.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '/mo</span></div>';
+  ccEl.appendChild(ccTotalRow);
+
+  // ---- Break-even & profitability ----
+  var KNOWN_DEBT_SERVICE = 2743.82; // vehicle + loans
+  var TOTAL_DEBT_SERVICE = KNOWN_DEBT_SERVICE + ccMinTotal; // + estimated CC minimums
+  var LEASE = 1400; // monthly building lease
+  var UTILITIES_EST = 300; // estimated monthly utilities, no bill on file; see note in Break-even card
+  var FIXED_OVERHEAD = 24700 + TOTAL_DEBT_SERVICE + LEASE + UTILITIES_EST; // Justin+Kyle+Donnie salary + known & estimated debt service + lease + est. utilities
+  var MARK_OVERRIDE_RATE = 0.03; // 3% of topline revenue, on proposals closed on/after 8/7/26
+  document.getElementById('fixedOverheadStat').textContent = '$' + FIXED_OVERHEAD.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('fixedOverheadNote').innerHTML = 'Justin+Kyle+Donnie salary ($24,700) + $' + TOTAL_DEBT_SERVICE.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' debt service + $' + LEASE.toLocaleString() + ' lease + ~$' + UTILITIES_EST.toLocaleString() + ' est. utilities';
+  var gmInput = document.getElementById('gmInput');
+  var calebRateInput = document.getElementById('calebRateInput');
+  var revenueRange = document.getElementById('revenueRange');
+  var revenueAmt = document.getElementById('revenueAmt');
+
+  function fmtMoney(n) { return '$' + Math.round(n).toLocaleString(); }
+  function contributionRate() {
+    var gm = parseFloat(gmInput.value) / 100;
+    var calebRate = parseFloat(calebRateInput.value) / 100;
+    return gm * (1 - calebRate) - MARK_OVERRIDE_RATE;
+  }
+  function breakEvenRevenue() {
+    var cr = contributionRate();
+    return FIXED_OVERHEAD / (cr <= 0 ? 0.0001 : cr);
+  }
+
+  function plAtRevenue(revenue) {
+    var gm = parseFloat(gmInput.value) / 100;
+    var calebRate = parseFloat(calebRateInput.value) / 100;
+    var gp = gm * revenue;
+    var calebPay = calebRate * gp;
+    var markPay = MARK_OVERRIDE_RATE * revenue;
+    var netProfit = gp - calebPay - markPay - FIXED_OVERHEAD;
+    return { revenue: revenue, gp: gp, calebPay: calebPay, markPay: markPay, netProfit: netProfit,
+      margin: revenue > 0 ? (netProfit / revenue * 100) : 0 };
+  }
+
+  function recomputeBreakEven() {
+    var revenue = parseInt(revenueRange.value, 10);
+    revenueAmt.textContent = fmtMoney(revenue) + '/mo';
+    document.getElementById('revenueArr').textContent = fmtMoney(revenue * 12) + '/yr ARR';
+    document.getElementById('beInline').textContent = fmtMoney(breakEvenRevenue()) + '/mo';
+
+    var pl = plAtRevenue(revenue);
+    document.getElementById('plRevenue').textContent = fmtMoney(pl.revenue);
+    document.getElementById('plGP').textContent = fmtMoney(pl.gp);
+    document.getElementById('plCaleb').textContent = '(' + fmtMoney(pl.calebPay) + ')';
+    document.getElementById('plMark').textContent = '(' + fmtMoney(pl.markPay) + ')';
+    document.getElementById('plFixed').textContent = '(' + fmtMoney(FIXED_OVERHEAD) + ')';
+    var netEl = document.getElementById('plNet');
+    netEl.textContent = (pl.netProfit < 0 ? '(' + fmtMoney(Math.abs(pl.netProfit)) + ')' : fmtMoney(pl.netProfit));
+    netEl.style.color = pl.netProfit >= 0 ? 'var(--good)' : 'var(--critical)';
+    var marginEl = document.getElementById('plMargin');
+    marginEl.textContent = pl.margin.toFixed(1) + '%';
+    marginEl.style.color = pl.netProfit >= 0 ? 'var(--good)' : 'var(--critical)';
+
+  }
+  [gmInput, calebRateInput, revenueRange].forEach(function(el) {
+    el.addEventListener('input', recomputeBreakEven);
+  });
+  recomputeBreakEven();
+
+  var revenueScenarios = [50000, 90000, 150000, 200000, 250000, 300000];
+  var psGrid = document.getElementById('profitScenarioGrid');
+  revenueScenarios.forEach(function(revenue) {
+    var pl = plAtRevenue(revenue);
+    var tile = document.createElement('div');
+    tile.className = 'scenario-tile';
+    tile.innerHTML =
+      '<div class="s-extra">' + fmtMoney(revenue) + '/mo revenue</div>' +
+      '<div class="s-months" style="color:' + (pl.netProfit >= 0 ? 'var(--good)' : 'var(--critical)') + '">' +
+        (pl.netProfit < 0 ? '(' + fmtMoney(Math.abs(pl.netProfit)) + ')' : fmtMoney(pl.netProfit)) + '</div>' +
+      '<div class="s-date">' + pl.margin.toFixed(1) + '% margin</div>';
+    psGrid.appendChild(tile);
+  });
+
+  // ---- Payoff calculator ----
+  // Credit cards: real amortization at an assumed 30% APR (placeholder until actual
+  // APRs are on file). Vehicle loans, other loans, and 30-day vendor accounts stay
+  // interest-free since their real rates aren't known. Extra payments go avalanche-
+  // style to the cards first (highest assumed rate), then roll over to the rest.
+  var TOTAL_DEBT = 291731.20;
+  var CC_BALANCE = cards.reduce(function(sum, c) { return sum + c.balance; }, 0);
+  var OTHER_DEBT = TOTAL_DEBT - CC_BALANCE; // vehicle loans + other loans + 30-day vendor accounts
+  // CC_APR / CC_MONTHLY_RATE already defined above, in the CC utilization section
+  var KNOWN_MONTHLY = TOTAL_DEBT_SERVICE; // known vehicle/loan payments + estimated CC minimums
+  var MAX_SIM_MONTHS = 720; // 60-year safety cap so a too-small payment can't infinite-loop
+
+  function simulatePayoff(extra) {
+    var ccBal = CC_BALANCE, otherBal = OTHER_DEBT;
+    var ccBasePayment = ccMinTotal, otherBasePayment = KNOWN_DEBT_SERVICE;
+    var month = 0, ccMonths = null, ccInterestPaid = 0;
+    while ((ccBal > 0.005 || otherBal > 0.005) && month < MAX_SIM_MONTHS) {
+      month++;
+      var freed = 0;
+      if (ccBal > 0.005) {
+        var interest = ccBal * CC_MONTHLY_RATE;
+        ccInterestPaid += interest;
+        ccBal = ccBal + interest - (ccBasePayment + extra);
+        if (ccBal <= 0) { freed = -ccBal; ccBal = 0; ccMonths = month; }
+      } else {
+        freed = ccBasePayment + extra; // cards paid off, their payment capacity rolls over
+      }
+      if (otherBal > 0.005) {
+        otherBal -= (otherBasePayment + freed);
+        if (otherBal < 0) otherBal = 0;
+      }
+    }
+    return { totalMonths: month, ccMonths: ccMonths, ccInterestPaid: ccInterestPaid, converged: month < MAX_SIM_MONTHS };
+  }
+
+  var range = document.getElementById('extraRange');
+  var amtLabel = document.getElementById('extraAmt');
+  var totalMonthlyEl = document.getElementById('calcTotalMonthly');
+  var ccMonthsEl = document.getElementById('calcCcMonths');
+  var ccDateEl = document.getElementById('calcCcDate');
+  var monthsEl = document.getElementById('calcMonths');
+  var dateEl = document.getElementById('calcDate');
+  var ccInterestEl = document.getElementById('calcCcInterest');
+
+  function monthName(offsetMonths) {
+    var start = new Date(2026, 7, 20); // Aug 20 2026
+    var d = new Date(start.getFullYear(), start.getMonth() + offsetMonths, 1);
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function recompute() {
+    var extra = parseInt(range.value, 10);
+    amtLabel.textContent = '$' + extra.toLocaleString() + '/mo';
+    var totalMonthly = KNOWN_MONTHLY + extra;
+    totalMonthlyEl.textContent = '$' + totalMonthly.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+
+    var sim = simulatePayoff(extra);
+    if (!sim.converged) {
+      ccMonthsEl.textContent = '50+ yr';
+      ccDateEl.textContent = 'payment too low to keep pace with interest';
+      monthsEl.textContent = '50+ yr';
+      dateEl.textContent = '';
+      ccInterestEl.textContent = fmtMoney(sim.ccInterestPaid) + '+';
+      return;
+    }
+    ccMonthsEl.textContent = sim.ccMonths + ' mo';
+    ccDateEl.textContent = monthName(sim.ccMonths);
+    monthsEl.textContent = sim.totalMonths + ' mo';
+    dateEl.textContent = monthName(sim.totalMonths);
+    ccInterestEl.textContent = fmtMoney(sim.ccInterestPaid);
+  }
+  range.addEventListener('input', recompute);
+  recompute();
+
+  var scenarios = [0, 2500, 5000, 10000, 25000, 50000];
+  var sGrid = document.getElementById('scenarioGrid');
+  scenarios.forEach(function(extra) {
+    var sim = simulatePayoff(extra);
+    var tile = document.createElement('div');
+    tile.className = 'scenario-tile';
+    tile.innerHTML =
+      '<div class="s-extra">+$' + extra.toLocaleString() + '/mo extra</div>' +
+      '<div class="s-months">' + (sim.converged ? sim.totalMonths + ' mo' : '50+ yr') + '</div>' +
+      '<div class="s-date">' + (sim.converged ? monthName(sim.totalMonths) : 'CCs: ' + fmtMoney(sim.ccInterestPaid) + '+ interest') + '</div>';
+    sGrid.appendChild(tile);
+  });
+
+  // ---- 2026 monthly opportunity value ----
+  // Won + pending + rejected combined, by month, from an ID-to-date linear model
+  // calibrated against dated closed deals (R^2 = 0.994). Excludes Sue Martin and
+  // test/dummy entries (already excluded from the source data above). August's count
+  // is Mark's own figure, not modeled, since the model is unreliable at this edge.
+  var monthOpportunity = [
+    { m: 'Jan 2026', count: 34, amt: 227045.56 },
+    { m: 'Feb 2026', count: 25, amt: 170592.93 },
+    { m: 'Mar 2026', count: 58, amt: 377368.14 },
+    { m: 'Apr 2026', count: 72, amt: 386420.84 },
+    { m: 'May 2026', count: 61, amt: 651019.01 },
+    { m: 'Jun 2026', count: 42, amt: 176796.67 },
+    { m: 'Jul 2026', count: 67, amt: 423674.81 },
+    { m: 'Aug 2026', count: 39, amt: 287049.62, partial: true }
+  ];
+  var maxMonth = Math.max.apply(null, monthOpportunity.map(function(x){return x.amt;}));
+  var mEl = document.getElementById('month-bars');
+  monthOpportunity.forEach(function(x) {
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    var pct = (x.amt / maxMonth * 100).toFixed(1);
+    row.innerHTML =
+      '<div class="b-label">' + x.m + (x.partial ? '<span class="b-role">' + x.count + ' proposals, through 8/20</span>' : '<span class="b-role">' + x.count + ' proposals</span>') + '</div>' +
+      '<div class="bar-track" title="' + x.m + ': $' + x.amt.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '">' +
+        '<div class="bar-fill" style="width:' + pct + '%; background:var(--series-1)"></div>' +
+      '</div>' +
+      '<div class="b-value">$' + Math.round(x.amt).toLocaleString() + '</div>';
+    mEl.appendChild(row);
+  });
+
+  // ---- Mark's override toggle ----
+  var OVERRIDE_AMT = 1078.82; // 3% of est. $35,960.59 won since 8/7/2026 (through 8/20)
+  var overrideToggle = document.getElementById('overrideToggle');
+  var overrideAmtEl = document.getElementById('overrideAmt');
+  function recomputeOverride() {
+    overrideAmtEl.textContent = overrideToggle.checked ? '$' + Math.round(OVERRIDE_AMT).toLocaleString() : '$0';
+  }
+  overrideToggle.addEventListener('change', recomputeOverride);
+  recomputeOverride();
+})();
+</script>
+
+</body>
+</html>
