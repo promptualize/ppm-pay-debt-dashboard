@@ -118,6 +118,13 @@
   .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-secondary); }
   .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 
+  .lm-block { margin-bottom: 14px; }
+  .lm-block:last-child { margin-bottom: 0; }
+  .lm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 2px; }
+  .lm-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+  .lm-sub { font-size: 11.5px; color: var(--text-muted); text-align: right; }
+  .lm-block .bar-row { padding: 4px 0; }
+
   table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
   table.data-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
   table.data-table td { padding: 8px 10px; border-bottom: 1px solid var(--grid); color: var(--text-primary); }
@@ -432,6 +439,20 @@
     <p class="card-sub" style="margin-top:16px;">A few revenue reference points:</p>
     <div class="scenario-grid" id="profitScenarioGrid"></div>
     <div class="note">Job gross margin nets out subcontractor labor and job expenses. Caleb's variable comp and Mark's 3% override both come out of that before fixed overhead. Fixed overhead: Justin/Kyle/Donnie salaries ($24,700/mo), known &amp; estimated debt service ($2,021.96/mo of that is estimated CC minimums, see Credit Card Utilization), and $1,400/mo lease. The 30-day vendor accounts (Home Depot, Sherwin Williams, Spectrum, FBM) aren't a separate line here: that's materials and utilities spend already netted into Job Costing's job expenses, which is where the 49.58% job gross margin comes from, so adding it again would double-count it. Caleb's $1,500/wk is a draw against this commission, not pay on top of it. Mark's $2,000/mo base isn't in this model.</div>
+  </div>
+
+  <div class="card">
+    <h2>Monthly Labor &amp; Materials % of Revenue</h2>
+    <p class="card-sub">From Job Costing (120 completed jobs, Jan&ndash;Jul 2026): labor and materials/expenses as a share of revenue, by month &mdash; the actual mix behind the 49.58% job gross margin used above</p>
+    <div class="legend" id="lm-legend"></div>
+    <div id="lm-months"></div>
+    <div class="table-scroll" style="margin-top:14px;">
+    <table class="data-table">
+      <thead><tr><th>Month</th><th class="num">Jobs</th><th class="num">Revenue</th><th class="num">Labor</th><th class="num">Materials</th><th class="num">Job margin</th></tr></thead>
+      <tbody id="lm-table-body"></tbody>
+    </table>
+    </div>
+    <div class="note">Source: DripJobs Job Costing, filtered by Job Completion Date. Totals tie to the dashboard's $503,425 revenue / $180,802 labor / $73,016 expenses figures within a few dollars (rounding from per-job cents). July shows only 7 completed jobs versus 19&ndash;26 in other recent months &mdash; completion dates lag behind proposal/close dates, so July (and any later month) will keep filling in as jobs finish; treat July's percentages as provisional. "Materials" here is DripJobs' Expenses bucket, which is where the Home Depot/Sherwin Williams/Spectrum/FBM vendor-account spend actually lands &mdash; it's the same dollars referenced in the double-count note above, just broken out by month instead of as one lump sum.</div>
   </div>
 
   <div class="card">
@@ -773,6 +794,69 @@
       '</div>' +
       '<div class="b-value">$' + Math.round(x.amt).toLocaleString() + '</div>';
     mEl.appendChild(row);
+  });
+
+  // ---- Monthly labor % / materials % of revenue, from Job Costing (120 jobs) ----
+  // Transcribed and aggregated per-job from DripJobs Job Costing (Job Completion Date
+  // filter). Monthly sums reconcile to the dashboard's $503,425 / $180,802 / $73,016
+  // totals within a few dollars (per-job cents rounding across 120 records).
+  var jobCosting = [
+    { m: 'Jan 2026', jobs: 11, revenue: 34566,  labor: 14389, materials: 3915 },
+    { m: 'Feb 2026', jobs: 9,  revenue: 39454,  labor: 13708, materials: 4071 },
+    { m: 'Mar 2026', jobs: 22, revenue: 80702,  labor: 31361, materials: 13896 },
+    { m: 'Apr 2026', jobs: 26, revenue: 150339, labor: 49831, materials: 25113 },
+    { m: 'May 2026', jobs: 26, revenue: 88542,  labor: 29940, materials: 13274 },
+    { m: 'Jun 2026', jobs: 19, revenue: 65225,  labor: 25292, materials: 6669 },
+    { m: 'Jul 2026', jobs: 7,  revenue: 44587,  labor: 16306, materials: 6081, partial: true }
+  ];
+  var lmLegend = [
+    { name: 'Labor % of revenue',     color: 'var(--series-1)' },
+    { name: 'Materials % of revenue', color: 'var(--series-2)' }
+  ];
+  var lmLegendEl = document.getElementById('lm-legend');
+  lmLegend.forEach(function(d) {
+    var item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = '<span class="legend-dot" style="background:' + d.color + '"></span>' + d.name;
+    lmLegendEl.appendChild(item);
+  });
+  var LM_SCALE = 45; // bar width reference: 45% of revenue = full-width bar
+  var lmEl = document.getElementById('lm-months');
+  var lmBody = document.getElementById('lm-table-body');
+  jobCosting.forEach(function(x) {
+    var laborPct = x.labor / x.revenue * 100;
+    var matPct = x.materials / x.revenue * 100;
+    var marginPct = (x.revenue - x.labor - x.materials) / x.revenue * 100;
+    var block = document.createElement('div');
+    block.className = 'lm-block';
+    block.innerHTML =
+      '<div class="lm-head"><span class="lm-title">' + x.m + (x.partial ? ' <span style="font-weight:400;color:var(--text-muted);">(partial)</span>' : '') + '</span>' +
+        '<span class="lm-sub">' + x.jobs + ' jobs &middot; $' + x.revenue.toLocaleString() + ' revenue</span></div>' +
+      '<div class="bar-row">' +
+        '<div class="b-label">Labor</div>' +
+        '<div class="bar-track" title="Labor: $' + x.labor.toLocaleString() + '">' +
+          '<div class="bar-fill" style="width:' + (laborPct / LM_SCALE * 100).toFixed(1) + '%; background:var(--series-1)"></div>' +
+        '</div>' +
+        '<div class="b-value">' + laborPct.toFixed(1) + '%</div>' +
+      '</div>' +
+      '<div class="bar-row">' +
+        '<div class="b-label">Materials</div>' +
+        '<div class="bar-track" title="Materials: $' + x.materials.toLocaleString() + '">' +
+          '<div class="bar-fill" style="width:' + (matPct / LM_SCALE * 100).toFixed(1) + '%; background:var(--series-2)"></div>' +
+        '</div>' +
+        '<div class="b-value">' + matPct.toFixed(1) + '%</div>' +
+      '</div>';
+    lmEl.appendChild(block);
+
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + x.m + (x.partial ? ' <span style="color:var(--text-muted);">(partial)</span>' : '') + '</td>' +
+      '<td class="num">' + x.jobs + '</td>' +
+      '<td class="num">$' + x.revenue.toLocaleString() + '</td>' +
+      '<td class="num">$' + x.labor.toLocaleString() + ' (' + laborPct.toFixed(1) + '%)</td>' +
+      '<td class="num">$' + x.materials.toLocaleString() + ' (' + matPct.toFixed(1) + '%)</td>' +
+      '<td class="num">' + marginPct.toFixed(1) + '%</td>';
+    lmBody.appendChild(tr);
   });
 })();
 </script>
