@@ -101,7 +101,7 @@
   .stat-tile { flex: 1 1 150px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
   .stat-tile .stat-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
   .stat-tile .stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; }
-  .stat-tile .stat-note { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+  .stat-note { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
 
   .bar-row { display: grid; grid-template-columns: 150px 1fr 92px; align-items: center; gap: 10px; padding: 7px 0; }
   .bar-row .b-label { font-size: 13px; color: var(--text-primary); min-width: 0; overflow-wrap: break-word; }
@@ -289,7 +289,7 @@
 
   <div class="card">
     <h2>Total Debt &amp; Obligations</h2>
-    <p class="card-sub">$248,309.60 longer-term, plus $43,421.60 due within 30 days</p>
+    <p class="card-sub">$248,309.60 longer-term, plus $43,421.60 in revolving 30-day vendor terms</p>
     <div id="debt-bars"></div>
     <div class="legend" id="debt-legend"></div>
     <div class="table-scroll">
@@ -297,14 +297,14 @@
       <thead><tr><th>Bucket</th><th class="num">Balance</th><th class="num">Monthly payment</th><th>Notes</th></tr></thead>
       <tbody>
         <tr><td>Credit cards (7 accounts)</td><td class="num">$67,075.60</td><td class="num">~$2,021.96 (estimated)</td><td>42.3% average utilization; no real minimum/APR on file, see below</td></tr>
-        <tr><td>30-day vendor accounts</td><td class="num">$43,421.60</td><td class="num">due within 30 days</td><td>Sherwin Williams ($25,000) is the largest single line</td></tr>
+        <tr><td>30-day vendor accounts</td><td class="num">$43,421.60</td><td class="num">$43,421.60/mo (revolving)</td><td>Sherwin Williams ($25,000) is the largest single line</td></tr>
         <tr><td>Vehicle loans (4)</td><td class="num">$58,926.00</td><td class="num">$1,549.00</td><td>Tundra, 2x Transit, 2018 Transit</td></tr>
         <tr><td>Other loans (2)</td><td class="num">$122,308.00</td><td class="num">$1,194.82</td><td>Mid MO Bank line is interest-only; Upgrade Inc flagged for refinance</td></tr>
-        <tr class="total"><td>Total</td><td class="num">$291,731.20</td><td class="num">$4,765.78 known + estimated</td><td></td></tr>
+        <tr class="total"><td>Total</td><td class="num">$291,731.20</td><td class="num">$48,187.38 known + estimated</td><td></td></tr>
       </tbody>
     </table>
     </div>
-    <div class="note">Minimums are estimated (see Credit Card Utilization below) since no issuer's actual figures were retrievable. Treat $4,765.78/mo as a planning estimate until real statements are checked.</div>
+    <div class="note">Minimums are estimated (see Credit Card Utilization below) since no issuer's actual figures were retrievable. The vendor accounts revolve monthly (confirmed), so their full balance is treated as a recurring cost, not a one-time payoff, here and in Break-Even below; it's excluded from the Debt Payoff Estimator's declining-balance schedule for that reason. Treat $48,187.38/mo as a planning estimate until real statements are checked.</div>
   </div>
 
   <div class="card">
@@ -324,8 +324,8 @@
       </div>
       <div class="stat-tile">
         <div class="stat-label">Weekly debt service</div>
-        <div class="stat-value">$1,099.80</div>
-        <div class="stat-note">Known + estimated</div>
+        <div class="stat-value">$11,120.16</div>
+        <div class="stat-note">Includes revolving vendor terms</div>
       </div>
       <div class="stat-tile">
         <div class="stat-label">Weekly lease &amp; utilities</div>
@@ -334,8 +334,8 @@
       </div>
       <div class="stat-tile" style="border-color: var(--series-1)">
         <div class="stat-label">Total weekly cash out</div>
-        <div class="stat-value">$9,153.65</div>
-        <div class="stat-note">Includes estimated CC minimums &amp; utilities</div>
+        <div class="stat-value">$19,174.01</div>
+        <div class="stat-note">Includes revolving vendor terms &amp; est. CC minimums</div>
       </div>
     </div>
   </div>
@@ -378,34 +378,6 @@
     <p class="card-sub">Total proposal value by month, won + pending + rejected combined</p>
     <div id="month-bars"></div>
     <div class="note">Excludes Sue Martin's two entries (~$865K, still pending) and 16 test/dummy records. August is partial, through 8/20 only, and its proposal count is Mark's own figure rather than modeled (the ID-based date model used for Jan&ndash;Jul gets unreliable right at the current-month edge). Months are otherwise estimated from the same ID-based date model as the Sales Pipeline card above, not exact creation dates.</div>
-  </div>
-
-  <div class="card">
-    <h2>Mark's Revenue Override</h2>
-    <p class="card-sub">3% of topline revenue on proposals closed on/after 8/7/2026</p>
-    <div class="toggle-row">
-      <label class="toggle-switch">
-        <input type="checkbox" id="overrideToggle" checked>
-        <span class="toggle-slider"></span>
-      </label>
-      <div>
-        <div class="toggle-label">Include override in pay estimate</div>
-        <div class="toggle-sub">Not yet reconciled or paid out</div>
-      </div>
-    </div>
-    <div class="stat-row">
-      <div class="stat-tile">
-        <div class="stat-label">Won since 8/7 (est.)</div>
-        <div class="stat-value">$35,961</div>
-        <div class="stat-note">12 proposals, through 8/20</div>
-      </div>
-      <div class="stat-tile" style="border-color: var(--series-5)">
-        <div class="stat-label">Override at 3%</div>
-        <div class="stat-value" id="overrideAmt">$1,079</div>
-        <div class="stat-note">Toggle off to preview $0</div>
-      </div>
-    </div>
-    <div class="note">Estimated from the same ID-based date model used above, not a reconciled figure. Pull the actual closed-won report once 8/7-forward proposals are tagged for an exact number.</div>
   </div>
 
   <div class="card">
@@ -459,7 +431,7 @@
 
     <p class="card-sub" style="margin-top:16px;">A few revenue reference points:</p>
     <div class="scenario-grid" id="profitScenarioGrid"></div>
-    <div class="note">Job gross margin nets out subcontractor labor and job expenses. Caleb's variable comp and Mark's 3% override both come out of that before fixed overhead. Fixed overhead: Justin/Kyle/Donnie salaries ($24,700/mo), known &amp; estimated debt service ($2,021.96/mo of that is estimated CC minimums, see Credit Card Utilization), $1,400/mo lease, and ~$300/mo est. utilities (no bill on file, based on a national commercial benchmark, swap in the real bill once available). Excludes the 30-day vendor accounts ($43,421.60) as a recurring cost since that isn't confirmed. Caleb's $1,500/wk is a draw against this commission, not pay on top of it. Mark's $2,000/mo base isn't in this model.</div>
+    <div class="note">Job gross margin nets out subcontractor labor and job expenses. Caleb's variable comp and Mark's 3% override both come out of that before fixed overhead. Fixed overhead: Justin/Kyle/Donnie salaries ($24,700/mo), known &amp; estimated debt service ($2,021.96/mo of that is estimated CC minimums, see Credit Card Utilization), $43,421.60/mo in revolving 30-day vendor terms (confirmed recurring, not a balance paid down to zero, so it isn't in the Debt Payoff Estimator below), $1,400/mo lease, and ~$300/mo est. utilities (no bill on file, based on a national commercial benchmark, swap in the real bill once available). Caleb's $1,500/wk is a draw against this commission, not pay on top of it. Mark's $2,000/mo base isn't in this model.</div>
   </div>
 
   <div class="card">
@@ -492,7 +464,7 @@
     </div>
     <p class="card-sub" style="margin-top:16px;">A few fixed scenarios for reference:</p>
     <div class="scenario-grid" id="scenarioGrid"></div>
-    <div class="note">Extra payments go avalanche-style to the credit cards first (highest assumed rate), then roll over to vehicle/other loans once cards are paid off. 30% APR is a placeholder across all 7 cards; swap in real APRs once known. Vehicle loans, other loans, and 30-day vendor accounts stay interest-free since their real rates aren't on file, so that part of the timeline is optimistic if they carry interest too.</div>
+    <div class="note">Extra payments go avalanche-style to the credit cards first (highest assumed rate), then roll over to vehicle/other loans once cards are paid off. 30% APR is a placeholder across all 7 cards; swap in real APRs once known. Vehicle and other loans stay interest-free since their real rates aren't on file, so that part of the timeline is optimistic if they carry interest too. Excludes the $43,421.60 in 30-day vendor accounts, which revolves monthly rather than paying down, so it's modeled as a recurring cost in Break-Even above instead.</div>
   </div>
 
   <footer class="foot">Built from the reorg proposal, the payroll figures you provided, and Credit Card / Business Accounts.xlsx (pulled 8/20/2026).</footer>
@@ -609,10 +581,11 @@
   var TOTAL_DEBT_SERVICE = KNOWN_DEBT_SERVICE + ccMinTotal; // + estimated CC minimums
   var LEASE = 1400; // monthly building lease
   var UTILITIES_EST = 300; // estimated monthly utilities, no bill on file; see note in Break-even card
-  var FIXED_OVERHEAD = 24700 + TOTAL_DEBT_SERVICE + LEASE + UTILITIES_EST; // Justin+Kyle+Donnie salary + known & estimated debt service + lease + est. utilities
+  var VENDOR_MONTHLY = 43421.60; // revolving 30-day vendor terms (Sherwin Williams etc.), confirmed recurring
+  var FIXED_OVERHEAD = 24700 + TOTAL_DEBT_SERVICE + VENDOR_MONTHLY + LEASE + UTILITIES_EST; // Justin+Kyle+Donnie salary + known & estimated debt service + revolving vendor terms + lease + est. utilities
   var MARK_OVERRIDE_RATE = 0.03; // 3% of topline revenue, on proposals closed on/after 8/7/26
   document.getElementById('fixedOverheadStat').textContent = '$' + FIXED_OVERHEAD.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-  document.getElementById('fixedOverheadNote').innerHTML = 'Justin+Kyle+Donnie salary ($24,700) + $' + TOTAL_DEBT_SERVICE.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' debt service + $' + LEASE.toLocaleString() + ' lease + ~$' + UTILITIES_EST.toLocaleString() + ' est. utilities';
+  document.getElementById('fixedOverheadNote').innerHTML = 'Justin+Kyle+Donnie salary ($24,700) + $' + TOTAL_DEBT_SERVICE.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' debt service + $' + VENDOR_MONTHLY.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' revolving vendor terms + $' + LEASE.toLocaleString() + ' lease + ~$' + UTILITIES_EST.toLocaleString() + ' est. utilities';
   var gmInput = document.getElementById('gmInput');
   var calebRateInput = document.getElementById('calebRateInput');
   var revenueRange = document.getElementById('revenueRange');
@@ -681,12 +654,14 @@
 
   // ---- Payoff calculator ----
   // Credit cards: real amortization at an assumed 30% APR (placeholder until actual
-  // APRs are on file). Vehicle loans, other loans, and 30-day vendor accounts stay
-  // interest-free since their real rates aren't known. Extra payments go avalanche-
-  // style to the cards first (highest assumed rate), then roll over to the rest.
-  var TOTAL_DEBT = 291731.20;
+  // APRs are on file). Vehicle loans and other loans stay interest-free since their
+  // real rates aren't known. Extra payments go avalanche-style to the cards first
+  // (highest assumed rate), then roll over to the rest. The 30-day vendor accounts
+  // are excluded here: they revolve monthly rather than paying down to zero, so
+  // they're modeled as a recurring cost in Break-Even instead (see VENDOR_MONTHLY).
+  var TOTAL_DEBT = 248309.60;
   var CC_BALANCE = cards.reduce(function(sum, c) { return sum + c.balance; }, 0);
-  var OTHER_DEBT = TOTAL_DEBT - CC_BALANCE; // vehicle loans + other loans + 30-day vendor accounts
+  var OTHER_DEBT = TOTAL_DEBT - CC_BALANCE; // vehicle loans + other loans
   // CC_APR / CC_MONTHLY_RATE already defined above, in the CC utilization section
   var KNOWN_MONTHLY = TOTAL_DEBT_SERVICE; // known vehicle/loan payments + estimated CC minimums
   var MAX_SIM_MONTHS = 720; // 60-year safety cap so a too-small payment can't infinite-loop
@@ -796,16 +771,6 @@
       '<div class="b-value">$' + Math.round(x.amt).toLocaleString() + '</div>';
     mEl.appendChild(row);
   });
-
-  // ---- Mark's override toggle ----
-  var OVERRIDE_AMT = 1078.82; // 3% of est. $35,960.59 won since 8/7/2026 (through 8/20)
-  var overrideToggle = document.getElementById('overrideToggle');
-  var overrideAmtEl = document.getElementById('overrideAmt');
-  function recomputeOverride() {
-    overrideAmtEl.textContent = overrideToggle.checked ? '$' + Math.round(OVERRIDE_AMT).toLocaleString() : '$0';
-  }
-  overrideToggle.addEventListener('change', recomputeOverride);
-  recomputeOverride();
 })();
 </script>
 
