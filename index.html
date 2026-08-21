@@ -590,9 +590,9 @@
   // overhead, not job cost, so they're added here: Drip Jobs $550, Promptulize $2,700,
   // Google Business suite $100, Marketing/Ad spend $4,500, Zapier $30, ChatGPT $20,
   // Verizon $97.60, AT&T $349, Electric $249, Gas $27, Magic Plan $49, Vehicle insurance
-  // $650, Liability insurance $600, Work Comp $600. (B&B Property's $1,400 is excluded
-  // from this total since it's the same lease already counted above - assumed to be the
-  // landlord for the building; flag if that's wrong.)
+  // $650, Liability insurance $600, Work Comp $600. B&B Property's $1,400 is excluded
+  // from this total: confirmed duplicate of the lease line already counted above, not a
+  // separate cost.
   var BUSINESS_OVERHEAD = 10521.60;
   var FIXED_OVERHEAD = 24700 + TOTAL_DEBT_SERVICE + LEASE + BUSINESS_OVERHEAD; // Justin+Kyle+Donnie salary + known & estimated debt service + lease + business overhead
   var MARK_OVERRIDE_RATE = 0.03; // 3% of topline revenue, on proposals closed on/after 8/7/26
